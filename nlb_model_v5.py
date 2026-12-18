@@ -71,7 +71,7 @@ RES = HERE.parent / "NLBDynamics" / "Resources"   # folder of the property table
 # =============================================================================
 # USER SETTINGS
 # =============================================================================
-LEVEL = 1            # 1, 2 or 3
+LEVEL = 3            # 1, 2 or 3
 
 REACTIVITY_FB = "Jan"  # "Jan" or "OMC"
 #   "Jan" = Jan's tables (semi non-linear, Level 3 only)
@@ -200,7 +200,7 @@ class D:
     R_Ne = 8.314462618 / 0.020180     # neon specific gas constant [J/(kg K)]
     cp_Ne = 1030.0                    # neon cp [J/(kg K)]
     cv_Ne = 618.0                     # neon cv [J/(kg K)]
-    T_Ne0 = 4722.2                    # reference neon temperature [K]
+    T_Ne0 = 4722.                     # reference neon temperature [K]
     dp_port0 = 5 * ATM                # pressure drop across the neon exit port at nominal flow [Pa] [E]
     M_Ne_L1 = 2.5                     # neon hold-up [kg], ideal gas in the buffer volume.
                                       #   Not used by the code: the calibration computes the
@@ -212,26 +212,25 @@ class D:
 
     # ---- Cavity solids (one cavity; f_heat = fraction of the CAVITY power) ---
     #               m     cp    T0    f_heat mdot_c    cp_c  Tc_in  m_c
-    TW = SolidData(2.8, 1250, 1698.3, 0.002, 19.3 / 7, 14800, 850, 0.05)   # transparent wall (silica)
-    liner = SolidData(16, 3100, 1100, 0.005, 19.3 / 7, 14800, 700, 0.1)    # liner tubes (beryllium)
+    TW = SolidData(2.8, 1250, 1698, 0.002, 19.3 / 7, 14800, 850, 0.05)   # transparent wall (silica)
+    liner = SolidData(16, 3100, 1000, 0.005, 19.3 / 7, 14800, 700, 0.1)    # liner tubes (beryllium)
     nozzle = SolidData(20, 500, 750, 0.001, 19.3 / 7, 14500, 400, 0.1)     # nozzle wall
 
     # ---- Shared solids (whole reactor; f_heat = fraction of the TOTAL power) -
-    BeO = SolidData(8800, 2050, 1698.3, 216.9 / 4600, 19.3, 16000, 700, 2)       # BeO moderator
-    graphite = SolidData(7000, 2050, 2392.2, 58.7 / 4600, 19.3, 17000, 1700, 2)  # graphite moderator
+    BeO = SolidData(8800, 2050, 1698, 216.9 / 4600, 19.3, 16000, 700, 2)         # BeO moderator
+    graphite = SolidData(7000, 2050, 2392, 58.7 / 4600, 19.3, 17000, 1700, 2)    # graphite moderator
     endCaps = SolidData(3000, 2050, 2000, 66.8 / 4600, 19.3, 16000, 1500, 1)     # end caps
-    shell = SolidData(2000, 1100, 700, 17.6 / 4600, 19.3, 14500, 350, 2)         # pressure shell
-    tieRods = SolidData(100, 3100, 700, 0.001, 19.3, 14500, 450, 0.5)            # tie rods
+    shell = SolidData(2000, 1100, 556, 17.6 / 4600, 19.3, 14500, 350, 2)         # pressure shell
+    tieRods = SolidData(100, 3100, 556, 0.001, 19.3, 14500, 450, 0.5)            # tie rods
     n_hA = 0.8            # solid-to-coolant hA ~ (coolant flow)^n_hA (Dittus-Boelter), all levels
 
     # ---- Linear reactivity coefficients (Levels 1-2) --------------------------
     alpha_TF = 0.023      # fuel temperature [pcm/K]
-    alpha_TP = -0.24      # propellant temperature [pcm/K]
+    alpha_TP = -0.238     # propellant temperature [pcm/K]
     alpha_rhoP = -8.5     # propellant density [pcm per % density change]
-    alpha_MF = 395.0      # fuel mass at fixed cloud radius [pcm per %]
+    alpha_MF = 394.8      # fuel mass at fixed cloud radius [pcm per %]
     alpha_RF = 40.8       # fuel cloud radius at fixed mass [pcm per %]
-    a1_BeO = -0.021       # BeO, linear term [pcm/K]
-    a2_BeO = 5.1e-4       # BeO, quadratic term [pcm/K^2]
+    alpha_BeO = 0.29      # BeO, moderator temperature [pcm/K]
 
 
 d = D()
@@ -913,7 +912,7 @@ def rhs(x, lamC_delayed, u):
               "propellant density": d.alpha_rhoP * 100 * w("r_rhoP"),
               "fuel mass": d.alpha_MF * 100 * r_MF,
               "fuel radius": d.alpha_RF * 100 * r_RF,
-              "BeO T": d.a1_BeO * dTB + d.a2_BeO * dTB ** 2,
+              "BeO T": d.alpha_BeO * dTB,
               "graphite T": 0.0}
         Lam = d.Lam
     out.update(fb=fb, rho_ext=u["rho_ext"] * 1e5, Lam=Lam, r_MF=r_MF)

@@ -110,8 +110,8 @@ def main():
     tables["rhoRF"] = table("rhoRF", "fuel_radius", 0.0, lambda: linear(40.8 * 100, -0.10, 0.10),
                             "linear 40.8 pcm/%")
     dT = np.linspace(-600, 600, 25)
-    tables["rhoBeO"] = table("rhoBeO", "BeO_T", 0.0, lambda: (dT, -0.021 * dT + 5.1e-4 * dT ** 2),
-                             "quadratic -0.021 dT + 5.1e-4 dT^2")
+    tables["rhoBeO"] = table("rhoBeO", "BeO_T", 0.0, lambda: linear(0.29, -598, 602),
+                             "linear 0.29 pcm/K through -598/+602 K points")
     tables["rhoGr"] = table("rhoGr", "graphite_T", 0.0, lambda: linear(0.0, -600, 600, 3),
                             "0 (no graphite feedback)")
     p = SWEEPS / "Lambda_fuel_mass.csv"
